@@ -2,7 +2,7 @@
 Contributors: meloniq
 Tags: glotpress, translate, machine translate, openai, chatgpt
 Tested up to: 7.2
-Stable tag: 1.1
+Stable tag: 1.2
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,9 @@ Note, if both a global and user API key are set, the user API key will override 
 
 
 == Changelog ==
+
+= 1.2 =
+* Updated list of supported models to include GPT-5.4 and GPT-5.5 versions.
 
 = 1.1 =
 * Added support for GPT-5 Mini model.

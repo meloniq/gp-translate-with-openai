@@ -220,23 +220,43 @@ class Settings {
 	public function render_field_model(): void {
 		$field_name = 'gpoai_model';
 
-		$models = array(
-			'gpt-3.5-turbo',
-			'gpt-4',
-			'gpt-4-turbo',
-			'gpt-4o',
-			'gpt-4o-mini',
-			'gpt-5-mini',
+		$default_model = 'gpt-5.4-nano';
+
+		$grouped_models = array(
+			'cheap' => array(
+				'gpt-5.4-nano',
+				'gpt-5.4-mini',
+			),
+			'medium' => array(
+				'gpt-5.4',
+				'gpt-5.5',
+			),
+			'expensive' => array(
+				'gpt-5.5-pro',
+			),
 		);
 
-		$model = get_option( $field_name, 'gpt-3.5-turbo' );
+		$group_names = array(
+			'cheap'     => __( 'Cheap', 'gp-translate-with-openai' ),
+			'medium'    => __( 'Medium', 'gp-translate-with-openai' ),
+			'expensive' => __( 'Expensive', 'gp-translate-with-openai' ),
+		);
+
+		$model = get_option( $field_name, $default_model );
 		?>
 		<select name="<?php echo esc_attr( $field_name ); ?>" id="<?php echo esc_attr( $field_name ); ?>">
-		<?php foreach ( $models as $model_name ) { ?>
-			<option value="<?php echo esc_attr( $model_name ); ?>" <?php selected( $model, $model_name ); ?>><?php echo esc_html( $model_name ); ?></option>
+		<?php foreach ( $grouped_models as $group_name => $models ) { ?>
+			<optgroup label="<?php echo esc_html( $group_names[ $group_name ] ); ?>">
+			<?php foreach ( $models as $model_name ) { ?>
+				<option value="<?php echo esc_attr( $model_name ); ?>" <?php selected( $model, $model_name ); ?>><?php echo esc_html( $model_name ); ?></option>
+			<?php } ?>
+			</optgroup>
 		<?php } ?>
 		</select>
-		<p class="description"><?php esc_html_e( 'Select the OpenAI Model.', 'gp-translate-with-openai' ); ?> <?php esc_html_e( 'Default:', 'gp-translate-with-openai' ); ?><code>gpt-3.5-turbo</code></p>
+		<p class="description">
+			<?php esc_html_e( 'Select the OpenAI Model.', 'gp-translate-with-openai' ); ?>
+			<?php esc_html_e( 'Default:', 'gp-translate-with-openai' ); ?><code><?php echo esc_html( $default_model ); ?></code>
+		</p>
 		<?php
 	}
 

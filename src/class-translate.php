@@ -67,9 +67,9 @@ class Translate {
 	 * @param string $text   The text to translate.
 	 * @param string $locale The locale to translate to.
 	 *
-	 * @return string
+	 * @return string|WP_Error
 	 */
-	public function translate( string $text, string $locale ): string {
+	public function translate( string $text, string $locale ): string|WP_Error {
 		// Check if the locale is supported.
 		if ( ! Locales::is_supported( $locale ) ) {
 			return $text;
@@ -81,7 +81,7 @@ class Translate {
 		// get locale object.
 		$locale_obj = GP_Locales::by_slug( $locale );
 		if ( ! $locale_obj ) {
-			return new WP_Error( 'gp_set_no_locale', 'Locale not found!' );
+			return new WP_Error( 'gp_set_no_locale', __( 'Locale not found!', 'gp-translate-with-openai' ) );
 		}
 
 		// get prompt.
@@ -91,17 +91,17 @@ class Translate {
 
 		// build request.
 		$request = array(
-			'model'             => Config::get_model(),
-			'messages'          => array(
+			'model'                 => Config::get_model(),
+			'messages'              => array(
 				array(
 					'role'    => 'user',
 					'content' => $prompt,
 				),
 			),
-			'temperature'       => Config::get_temperature(),
-			'max_tokens'        => 1000,
-			'frequency_penalty' => 0,
-			'presence_penalty'  => 0,
+			'temperature'           => Config::get_temperature(),
+			'max_completion_tokens' => 1000,
+			'frequency_penalty'     => 0,
+			'presence_penalty'      => 0,
 		);
 
 		// get response.
@@ -111,12 +111,12 @@ class Translate {
 		// check for api error.
 		if ( isset( $response->error->code ) ) {
 			// insufficient_quota, context_length_exceeded.
-			return $text;
+			return new WP_Error( 'gp_set_api_error', sprintf( __( 'OpenAI API error: %s', 'gp-translate-with-openai' ), $response->error->message ) );
 		}
 
 		// check if response is valid.
 		if ( ! $response || ! isset( $response->choices ) || ! is_array( $response->choices ) ) {
-			return $text;
+			return new WP_Error( 'gp_set_api_error', __( 'OpenAI API error: Invalid response', 'gp-translate-with-openai' ) );
 		}
 
 		// get translation.
@@ -124,7 +124,7 @@ class Translate {
 
 		// check if something has left.
 		if ( empty( $translation ) ) {
-			return $text;
+			return new WP_Error( 'gp_set_api_error', __( 'OpenAI API error: Empty response', 'gp-translate-with-openai' ) );
 		}
 
 		return $translation;
