@@ -111,6 +111,7 @@ class Translate {
 		// check for api error.
 		if ( isset( $response->error->code ) ) {
 			// insufficient_quota, context_length_exceeded.
+			// translators: %s is the error message from OpenAI.
 			return new WP_Error( 'gp_set_api_error', sprintf( __( 'OpenAI API error: %s', 'gp-translate-with-openai' ), $response->error->message ) );
 		}
 
