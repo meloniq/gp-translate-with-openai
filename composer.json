@@ -10,6 +10,6 @@
     ],
     "minimum-stability": "stable",
     "require": {
-        "orhanerday/open-ai": "^5.3"
+        "orhanerday/open-ai": "^6.3"
     }
 }

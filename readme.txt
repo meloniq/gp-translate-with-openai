@@ -48,6 +48,7 @@ Note, if both a global and user API key are set, the user API key will override 
 
 = 1.2 =
 * Updated list of supported models to include GPT-5.4 and GPT-5.5 versions.
+* Updated the orhanerday/open-ai library to version 6.3.
 
 = 1.1 =
 * Added support for GPT-5 Mini model.
