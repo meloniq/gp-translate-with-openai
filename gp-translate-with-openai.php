@@ -38,11 +38,17 @@ define( 'GPOAI_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
  * @return void
  */
 function setup() {
-	global $gpoai_translate;
+	global $gpoai_translate, $gp_global_suggestions_section;
 
 	// load openai lib
 	// https://github.com/orhanerday/open-ai .
 	require_once trailingslashit( __DIR__ ) . 'vendor/autoload.php';
+
+	// Load the Suggestions Section class if the section was not already loaded by another plugin.
+	if ( empty( $gp_global_suggestions_section ) ) {
+		require_once trailingslashit( __DIR__ ) . 'src/class-suggestions-section.php';
+		$gp_global_suggestions_section = new Suggestions_Section();
+	}
 
 	require_once trailingslashit( __DIR__ ) . 'src/class-config.php';
 	require_once trailingslashit( __DIR__ ) . 'src/class-locales.php';

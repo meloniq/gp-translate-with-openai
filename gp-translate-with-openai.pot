@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: GP Translate with OpenAI\n"
-"POT-Creation-Date: 2026-12-04 12:17+0800\n"
+"POT-Creation-Date: 2026-12-28 23:00+0100\n"
 "PO-Revision-Date: 2024-10-21 11:59+0100\n"
 "Last-Translator: MELONIQ.NET\n"
 "Language-Team: MELONIQ.NET\n"
@@ -22,7 +22,11 @@ msgstr ""
 msgid "GP Translate with OpenAI"
 msgstr ""
 
-#: src/class-frontend.php:86 src/class-frontend.php:101
+#: src/class-frontend.php:67
+msgid "Error while loading suggestions."
+msgstr ""
+
+#: src/class-frontend.php:94
 msgid "Translate with OpenAI"
 msgstr ""
 
@@ -90,44 +94,68 @@ msgstr ""
 msgid "Settings for OpenAI API access."
 msgstr ""
 
+#: src/class-suggestions-section.php:39
+msgid "Suggestions"
+msgstr ""
+
+#: src/class-suggestions-section.php:41
+msgid "Loading"
+msgstr ""
+
 #: src/class-translate.php:84
 msgid "Locale not found!"
 msgstr ""
 
-#: src/class-translate.php:114
+#: src/class-translate.php:137
 #, php-format
 msgid "OpenAI API error: %s"
 msgstr ""
 
-#: src/class-translate.php:119
+#: src/class-translate.php:142
 msgid "OpenAI API error: Invalid response"
 msgstr ""
 
-#: src/class-translate.php:127
+#: src/class-translate.php:150
 msgid "OpenAI API error: Empty response"
 msgstr ""
 
-#: src/class-translate.php:307
+#: src/class-translate.php:392
 #, php-format
 msgid "%d fuzzy translation from OpenAI were added."
 msgstr ""
 
-#: src/class-translate.php:315
+#: src/class-translate.php:400
 #, php-format
 msgid "Added: %d."
 msgstr ""
 
-#: src/class-translate.php:320
+#: src/class-translate.php:405
 #, php-format
 msgid "Error from OpenAI: %d."
 msgstr ""
 
-#: src/class-translate.php:325
+#: src/class-translate.php:410
 #, php-format
 msgid "Error adding: %d."
 msgstr ""
 
-#: src/class-translate.php:330
+#: src/class-translate.php:415
 #, php-format
 msgid "Skipped: %d."
+msgstr ""
+
+#: templates/translation-memory-suggestions.php:9
+msgid "No suggestions."
+msgstr ""
+
+#: templates/translation-memory-suggestions.php:14
+msgid "Copy translation"
+msgstr ""
+
+#: templates/translation-memory-suggestions.php:15
+msgid "OpenAI"
+msgstr ""
+
+#: templates/translation-memory-suggestions.php:24
+msgid "Copy"
 msgstr ""

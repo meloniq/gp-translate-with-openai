@@ -34,7 +34,6 @@ class Frontend {
 
 		// Add the actions to handle adding the translate menu to the various parts of GlotPress.
 		add_action( 'gp_pre_tmpl_load', array( $this, 'gp_pre_tmpl_load' ), 10, 2 );
-		add_filter( 'gp_entry_actions', array( $this, 'gp_entry_actions' ), 10, 1 );
 		add_action( 'gp_translation_set_bulk_action', array( $this, 'gp_translation_set_bulk_action' ), 10, 1 );
 		add_action( 'gp_translation_set_bulk_action_post', array( $this, 'gp_translation_set_bulk_action_post' ), 10, 4 );
 	}
@@ -64,28 +63,22 @@ class Frontend {
 			'locale'  => $args['locale']->slug,
 			'ajaxurl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'gpoai_nonce' ),
+			'text'    => array(
+				'error_loading' => esc_html__( 'Error while loading suggestions.', 'gp-translate-with-openai' ),
+			),
 		);
 
-		wp_register_script( 'gp-translate-with-openai-js', plugins_url( 'assets/gpoai_translate.js', __DIR__ ), array( 'jquery', 'editor', 'gp-common' ), '1.0', true );
+		wp_register_script( 'gp-translate-with-openai-js', plugins_url( 'assets/frontend.js', __DIR__ ), array( 'gp-editor' ), '1.0', true );
 		gp_enqueue_script( 'gp-translate-with-openai-js' );
 		wp_localize_script( 'gp-translate-with-openai-js', 'gpoai_translate', $options );
-	}
 
-	/**
-	 * Adds option to individual translation entries.
-	 *
-	 * @param array $actions The current actions array.
-	 *
-	 * @return array The updated actions array.
-	 */
-	public function gp_entry_actions( array $actions ): array {
-		if ( ! $this->is_locale_supported ) {
-			return $actions;
-		}
-
-		$actions[] = '<a href="#" class="gpoai_translate" tabindex="-1">' . esc_html__( 'Translate with OpenAI', 'gp-translate-with-openai' ) . '</a><br>';
-
-		return $actions;
+		wp_register_style(
+			'gp-translate-with-openai-css',
+			plugins_url( 'assets/frontend.css', __DIR__ ),
+			array(),
+			'20261228'
+		);
+		gp_enqueue_style( 'gp-translate-with-openai-css' );
 	}
 
 	/**

@@ -7,6 +7,8 @@
 
 namespace Meloniq\GpOpenaiTranslate;
 
+use GP;
+
 /**
  * Ajax class.
  */
@@ -41,12 +43,24 @@ class Ajax {
 			);
 		}
 
-		if ( ! isset( $_POST['original'] ) || ! isset( $_POST['locale'] ) ) {
+		if ( ! isset( $_POST['locale'] ) ) {
 			wp_send_json(
 				array(
 					'success' => false,
 					'error'   => array(
-						'message' => 'Missing parameters.',
+						'message' => 'Missing parameter locale.',
+						'reason'  => '',
+					),
+				)
+			);
+		}
+
+		if ( ! isset( $_POST['original_id'] ) ) {
+			wp_send_json(
+				array(
+					'success' => false,
+					'error'   => array(
+						'message' => 'Missing parameter original_id.',
 						'reason'  => '',
 					),
 				)
@@ -78,8 +92,22 @@ class Ajax {
 			);
 		}
 
-		$locale = sanitize_text_field( wp_unslash( $_POST['locale'] ) );
-		$string = sanitize_text_field( wp_unslash( $_POST['original'] ) );
+		$locale      = sanitize_text_field( wp_unslash( $_POST['locale'] ) );
+		$original_id = sanitize_text_field( wp_unslash( $_POST['original_id'] ) );
+
+		$original = GP::$original->get( $original_id );
+		if ( ! $original ) {
+			wp_send_json(
+				array(
+					'success' => false,
+					'error'   => array(
+						'message' => 'Original string not found.',
+						'reason'  => '',
+					),
+				)
+			);
+		}
+		$string = $original->singular;
 
 		$translate  = Translate::instance();
 		$new_string = $translate->translate( $string, $locale );
@@ -92,13 +120,21 @@ class Ajax {
 					'reason'  => $new_string->get_error_data(),
 				),
 			);
-		} else {
-			$response = array(
-				'success' => true,
-				'data'    => array( 'translatedText' => $new_string ),
-			);
+			wp_send_json( $response );
 		}
 
-		wp_send_json( $response );
+		$suggestions = array(
+			array(
+				'translation' => $new_string,
+			),
+		);
+
+		wp_send_json_success(
+			gp_tmpl_get_output(
+				'translation-memory-suggestions',
+				array( 'suggestions' => $suggestions ),
+				GPOAI_PLUGIN_PATH . '/templates/'
+			)
+		);
 	}
 }
