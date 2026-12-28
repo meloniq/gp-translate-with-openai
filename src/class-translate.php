@@ -84,28 +84,50 @@ class Translate {
 			return new WP_Error( 'gp_set_no_locale', __( 'Locale not found!', 'gp-translate-with-openai' ) );
 		}
 
-		// get prompt.
-		$base_prompt   = sprintf( 'Translate the following text to %s language: ', $locale_obj->english_name );
-		$custom_prompt = Config::get_custom_prompt();
-		$prompt        = $custom_prompt . ' ' . $base_prompt . ' ' . $text;
+		// get main locale glossary.
+		$current_set_slug              = 'default';
+		$main_glossary_translation_set = GP::$translation_set->by_project_id_slug_and_locale( 0, $current_set_slug, $locale );
+		$main_glossary                 = GP::$glossary->by_set_id( $main_glossary_translation_set->id );
+		$main_glossary_entries         = $main_glossary->get_entries();
 
-		// build request.
-		$request = array(
-			'model'                 => Config::get_model(),
-			'messages'              => array(
-				array(
-					'role'    => 'user',
-					'content' => $prompt,
-				),
+		// todo: get project glossary and merge with main glossary.
+
+		// get prompt.
+		$custom_prompt  = Config::get_custom_prompt();
+		$glossary_query = sanitize_text_field( $this->build_glossary_query( $main_glossary_entries, $text ) );
+		$user_query     = $this->build_user_query( $text, $locale_obj->english_name );
+
+		$messages = array(
+			array(
+				'role'    => 'system',
+				'content' => $custom_prompt . ' ' . $glossary_query,
 			),
-			'temperature'           => Config::get_temperature(),
-			'max_completion_tokens' => 1000,
-			'frequency_penalty'     => 0,
-			'presence_penalty'      => 0,
+			array(
+				'role'    => 'user',
+				'content' => $user_query,
+			),
 		);
 
+		// build request body.
+		$body = array(
+			'model'       => Config::get_model(),
+			'messages'    => $messages,
+			'temperature' => Config::get_temperature(),
+		);
+
+		// Additional parameters for gpt-5 series. The gpt-5.4 / gpt-5.5 family
+		// rejects reasoning_effort 'minimal'; the supported values are
+		// 'none' / 'low' / 'medium' / 'high' / 'xhigh'. We default to 'none'
+		// (cheapest, matches the previous gpt-5.1 override).
+		if ( preg_match( '/^gpt-5/i', Config::get_model() ) ) {
+			$body['frequency_penalty'] = 0;
+			$body['presence_penalty']  = 0;
+			$body['reasoning_effort']  = 'none';
+			$body['verbosity']         = 'low';
+		}
+
 		// get response.
-		$chat     = $openai->chat( $request );
+		$chat     = $openai->chat( $body );
 		$response = json_decode( $chat );
 
 		// check for api error.
@@ -174,6 +196,68 @@ class Translate {
 		}
 
 		return $translations;
+	}
+
+	/**
+	 * Build user query string for translation request.
+	 *
+	 * Creates the user message that instructs the AI to translate
+	 * the original text to the target locale.
+	 *
+	 * @param string $original_text The original text to translate.
+	 * @param string $locale_english_name The English name of the target locale.
+	 *
+	 * @return string Formatted translation request.
+	 */
+	protected function build_user_query( $original_text, $locale_english_name ): string {
+		$query  = ' Translate the following text to ' . $locale_english_name . ": \n";
+		$query .= '"' . $original_text . '"';
+
+		return $query;
+	}
+
+	/**
+	 * Build glossary query string from glossary entries.
+	 *
+	 * Filters glossary entries that appear in the original text and formats
+	 * them into a natural language instruction for the AI.
+	 *
+	 * @param array  $glossary_entries The glossary entries to filter.
+	 * @param string $original_text    The original text to search in.
+	 *
+	 * @return string Formatted glossary instruction string, or empty string if no matches.
+	 */
+	protected function build_glossary_query( $glossary_entries, $original_text ): string {
+		if ( empty( $glossary_entries ) ) {
+			return '';
+		}
+
+		$relevant_entries = array();
+		$original_lower   = strtolower( $original_text );
+
+		foreach ( $glossary_entries as $entry ) {
+			$term        = is_object( $entry ) ? $entry->term : $entry['term'];
+			$translation = is_object( $entry ) ? $entry->translation : $entry['translation'];
+
+			if ( strpos( $original_lower, strtolower( $term ) ) !== false ) {
+				$relevant_entries[ $translation ] = $term;
+			}
+		}
+
+		if ( empty( $relevant_entries ) ) {
+			return '';
+		}
+
+		$glossary_query = ' The following terms are translated as follows: ';
+		foreach ( $relevant_entries as $translation => $term ) {
+			$glossary_query .= '"' . $term . '" is translated as "' . $translation . '"';
+			if ( array_key_last( $relevant_entries ) !== $translation ) {
+				$glossary_query .= ', ';
+			}
+		}
+		$glossary_query .= '.';
+
+		return $glossary_query;
 	}
 
 	/**

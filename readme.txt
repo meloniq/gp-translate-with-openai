@@ -46,6 +46,9 @@ Note, if both a global and user API key are set, the user API key will override 
 
 == Changelog ==
 
+= 1.3 =
+* Added glossary support for translation. Translations will now respect defined glossary entries.
+
 = 1.2 =
 * Updated list of supported models to include GPT-5.4 and GPT-5.5 versions.
 * Updated the orhanerday/open-ai library to version 6.3.
